@@ -27,6 +27,10 @@ class UserProfileResponse(BaseModel):
     department: Optional[str] = None
     course: Optional[str] = None
     batch_year: Optional[str] = None
+    semester: Optional[str] = None
+    section: Optional[str] = None
+    register_number: Optional[str] = None
+    phone: Optional[str] = None
 
 
 class UserEnroll(BaseModel):
@@ -39,6 +43,10 @@ class UserEnroll(BaseModel):
     batch_no: Optional[str] = None
     department: Optional[str] = None
     source_ids: Optional[List[str]] = None
+    register_number: Optional[str] = None
+    phone: Optional[str] = None
+    semester: Optional[str] = None
+    section: Optional[str] = None
 
 
 class BulkEnroll(BaseModel):
@@ -54,8 +62,60 @@ class UserProfileUpdate(BaseModel):
 
 class TeacherAssignment(BaseModel):
     teacher_email: str
-    batch_year: str
+    teacher_id: Optional[str] = None
+    batch_year: str = ""
     semester: str
     department: str
     course: Optional[str] = None
     subject: Optional[str] = None
+    section: Optional[str] = None
+
+
+class TeacherEnroll(BaseModel):
+    """Full teacher enrollment with assignment."""
+    teacher_id: str
+    name: str
+    email: str
+    phone: str
+    designation: str = "Assistant Professor"
+    department: str
+    course: str
+    semester: str
+    section: str
+    subject: str
+    status: str = "ACTIVE"
+
+
+class BulkTeacherRequest(BaseModel):
+    teachers: List[TeacherEnroll]
+
+
+class BulkTeacherResult(BaseModel):
+    success: int = 0
+    failed: int = 0
+    errors: List[str] = []
+    created_teachers: List[str] = []
+    created_assignments: int = 0
+
+
+class BulkStudentEnroll(BaseModel):
+    register_number: str
+    name: str
+    email: str
+    phone: str
+    department: str
+    course: str
+    batch: str
+    semester: str
+    section: str
+
+
+class BulkStudentRequest(BaseModel):
+    students: List[BulkStudentEnroll]
+
+
+class BulkEnrollResult(BaseModel):
+    success: int = 0
+    failed: int = 0
+    errors: List[str] = []
+    created: List[str] = []

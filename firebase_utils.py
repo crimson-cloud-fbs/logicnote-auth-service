@@ -59,12 +59,15 @@ async def get_user_profile(uid: str) -> dict:
     try:
         user_record = auth.get_user(uid)
         claims = user_record.custom_claims or {}
-        return {
+        result = {
             "role": claims.get("role", "pending"),
             "department": claims.get("department", ""),
             "course": claims.get("course", ""),
             "batch_year": claims.get("batch_year", ""),
         }
+        print(f"[DEBUG] get_user_profile({uid}): role={result['role']}", flush=True)
+        return result
     except Exception as e:
+        print(f"[DEBUG] get_user_profile FAILED for {uid}: {e}", flush=True)
         logger.warning("get_user_profile failed for %s: %s", uid, e)
         return {"role": "pending", "department": "", "course": "", "batch_year": ""}
