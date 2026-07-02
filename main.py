@@ -127,15 +127,25 @@ async def list_users(caller: dict = Depends(_get_caller)):
             if allowed_departments is not None and user_dept:
                 if user_dept not in allowed_departments:
                     continue
+            # For teachers, extract course/section from assignments array
+            course_val = claims.get("course")
+            section_val = claims.get("section")
+            if claims.get("role") == "teacher" and not course_val:
+                assignments = claims.get("assignments") or []
+                if assignments:
+                    courses = list({a.get("course", "") for a in assignments if a.get("course")})
+                    sections = list({a.get("section", "") for a in assignments if a.get("section")})
+                    course_val = ", ".join(courses) if courses else None
+                    section_val = ", ".join(sorted(sections)) if sections else None
             users.append(UserProfileResponse(
                 uid=user.uid, email=user.email or "",
                 role=claims.get("role", "pending"),
                 department=claims.get("department"),
-                course=claims.get("course"),
+                course=course_val,
                 batch_year=claims.get("batch_year"),
                 semester=claims.get("semester"),
-                section=claims.get("section"),
-                register_number=claims.get("register_number"),
+                section=section_val,
+                register_number=claims.get("register_number") or claims.get("teacher_id"),
                 phone=claims.get("phone"),
             ))
     except Exception as e:
